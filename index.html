@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FITZONE | Fitness & Nutrition</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b100e;--panel:#121a16;--panel2:#18231d;--green:#a3e635;--muted:#89958e;--white:#f3f7f4;--border:#26342c}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial;background:var(--bg);color:var(--white)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}
+.auth-screen{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:100%;max-width:420px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:28px}
+.auth-logo{text-align:center;font-size:30px;font-weight:800;margin-bottom:8px}
+.auth-logo span{color:var(--green)}
+.auth-sub{text-align:center;color:var(--muted);font-size:12px;margin-bottom:25px}
+.auth-tabs{display:flex;gap:8px;margin-bottom:20px}
+.auth-tabs button{flex:1;padding:11px;border:1px solid var(--border);border-radius:8px;background:#0d1510;color:white}
+.auth-tabs button.active{background:var(--green);color:#152014;font-weight:800}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
+.field label{font-size:11px;color:#b8c5bc}
+.field input,.field select,.field textarea{width:100%;background:#0d1510;border:1px solid var(--border);border-radius:8px;padding:11px;color:white;outline:none;font-size:12px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--green)}
+.field textarea{min-height:90px;resize:vertical}
+.btn{border:0;border-radius:8px;background:var(--green);color:#152014;font-weight:800;padding:10px 14px;font-size:11px}
+.btn:hover{background:#c4f46d}
+.btn.secondary{background:#26352b;color:#d8e5dc;border:1px solid #34463a}
+.btn.danger{background:#48232a;color:#ffb3bd}
+.btn.small{padding:7px 9px;font-size:10px}
+.auth-message{font-size:11px;color:#ffb3bd;margin-top:12px;min-height:16px}
+.app{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#101713;border-right:1px solid var(--border);padding:22px 15px;position:fixed;inset:0 auto 0 0;z-index:5;display:flex;flex-direction:column}
+.logo{font-size:25px;font-weight:800;margin:8px 8px 30px}.logo span{color:var(--green)}
+.nav-label{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1.5px;margin:15px 10px}
+.nav-btn{width:100%;border:0;background:transparent;color:#aeb9b1;padding:13px 11px;border-radius:9px;text-align:left;display:flex;gap:12px;margin:3px 0;font-size:12px}
+.nav-btn:hover,.nav-btn.active{background:#24352a;color:var(--green)}
+.nav-btn .ico{width:20px}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--border);padding-top:15px}
+.profile{padding:10px;display:flex;gap:10px;align-items:center}
+.avatar{width:38px;height:38px;border-radius:50%;background:#314b36;display:grid;place-items:center;color:var(--green);font-weight:800}
+.profile small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.main{margin-left:235px;width:calc(100% - 235px);padding:28px 32px 55px;max-width:1600px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px;gap:10px}
+.topbar h2{font-size:22px}.topbar p{font-size:11px;color:var(--muted);margin-top:5px}
+.date-pill{background:var(--panel);border:1px solid var(--border);padding:10px;border-radius:9px;font-size:11px}
+.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(115deg,#263d2c,#17271d);border:1px solid #38513a;border-radius:16px;padding:26px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:15px}
+.hero h1{font-size:25px;line-height:1.4}.hero strong{color:var(--green)}
+.hero p{font-size:12px;color:#c0d0c2;margin-top:9px;line-height:1.7}
+.hero-mark{font-size:50px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:17px;min-width:0}
+.stat-head{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.stat-icon{background:#24372a;border-radius:9px;padding:9px}
+.stat-value{font-size:26px;font-weight:800;margin:15px 0 5px}
+.stat-sub,.muted{color:var(--muted);font-size:10px}
+.green{color:var(--green)}
+.section-title{font-size:15px;font-weight:700;margin:23px 0 13px}
+.two-col{display:grid;grid-template-columns:1.3fr 1fr;gap:14px}
+.card-title{font-size:13px;font-weight:700;margin-bottom:16px}
+.chart-wrap{height:230px;position:relative}
+.macro-row{display:flex;justify-content:space-between;font-size:11px;margin-top:14px}
+.progress-line{height:7px;background:#28352d;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress-line div{height:100%;background:var(--green);border-radius:20px}
+.food-row,.activity-row,.feedback-row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding:12px 0;font-size:11px}
+.food-row:last-child,.activity-row:last-child,.feedback-row:last-child{border:0}
+.food-result{background:#101a13;border:1px solid #304b32;padding:14px;border-radius:10px;margin-top:12px}
+.food-result strong{font-size:20px;color:var(--green)}
+.food-result span{font-size:10px;color:var(--muted)}
+.food-result-grid{display:flex;gap:30px;margin-top:8px}
+.notice{font-size:10px;line-height:1.6;color:var(--muted);margin-top:12px}
+.table-wrap{overflow-x:auto}
+.table{width:100%;border-collapse:collapse;font-size:11px}
+.table th,.table td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--border)}
+.table th{color:var(--muted);font-weight:500}
+.empty{color:var(--muted);font-size:11px;padding:18px 0}
+.water-glasses{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0}
+.glass{width:31px;height:39px;border:1px solid #49604d;border-radius:5px 5px 9px 9px;display:grid;place-items:center;font-size:13px}
+.glass.filled{background:#294c36;color:var(--green);border-color:var(--green)}
+.habit{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--border);font-size:11px}
+.habit input{accent-color:var(--green);width:16px;height:16px}
+.rating{display:flex;gap:8px;font-size:25px;color:#59655c}
+.rating button{border:0;background:none;color:inherit;font-size:25px}
+.rating button.selected{color:#facc15}
+.admin-banner{padding:13px;border:1px solid #5b4b2a;background:#282317;color:#e9d6a2;border-radius:9px;font-size:10px;margin-bottom:14px}
+footer{margin-top:30px;padding-top:17px;border-top:1px solid var(--border);color:var(--muted);font-size:10px;text-align:center}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+.sidebar{width:65px;padding:16px 6px}.logo{font-size:0;margin:8px 5px 25px}.logo:after{content:"FZ";font-size:20px;color:var(--green)}
+.nav-label,.nav-text,.profile-text{display:none}.nav-btn{justify-content:center;padding:13px 4px}.nav-btn .ico{font-size:17px}
+.profile{justify-content:center;padding:5px}.main{margin-left:65px;width:calc(100% - 65px);padding:18px 12px}
+.hero{padding:19px}.hero h1{font-size:20px}.hero-mark{font-size:35px}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.card{padding:12px}.stat-value{font-size:21px}
+.two-col{grid-template-columns:1fr}.topbar h2{font-size:17px}.date-pill{font-size:9px;padding:8px}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN / SIGNUP -->
+<div class="auth-screen" id="authScreen">
+ <div class="auth-card">
+  <div class="auth-logo">FIT<span>ZONE</span></div>
+  <p class="auth-sub">Fitness & Nutrition Management System</p>
+  <div class="auth-tabs">
+   <button id="loginTab" class="active" onclick="switchAuth('login')">Login</button>
+   <button id="registerTab" onclick="switchAuth('register')">Create Account</button>
+  </div>
+  <div id="registerFields" class="hidden">
+   <div class="field"><label>Full name</label><input id="regName" placeholder="Enter your name"></div>
+  </div>
+  <div class="field"><label>Email address</label><input id="authEmail" type="email" placeholder="Enter email"></div>
+  <div class="field"><label>Password</label><input id="authPassword" type="password" placeholder="At least 6 characters"></div>
+  <button class="btn" id="authSubmit" style="width:100%" onclick="submitAuth()">Login</button>
+  <p class="auth-message" id="authMessage"></p>
+  <p class="notice">Your account data is stored in the FITZONE local database.</p>
+ </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app hidden" id="mainApp">
+<aside class="sidebar">
+ <div class="logo">FIT<span>ZONE</span></div>
+ <div class="nav-label">WORKSPACE</div>
+ <button class="nav-btn active" data-page="dashboard"><span class="ico">▦</span><span class="nav-text">Dashboard</span></button>
+ <button class="nav-btn" data-page="nutrition"><span class="ico">🥗</span><span class="nav-text">Nutrition & Food</span></button>
+ <button class="nav-btn" data-page="workout"><span class="ico">🏋</span><span class="nav-text">Workout Planner</span></button>
+ <button class="nav-btn" data-page="water"><span class="ico">💧</span><span class="nav-text">Water & Habits</span></button>
+ <button class="nav-btn" data-page="progress"><span class="ico">▥</span><span class="nav-text">Progress</span></button>
+ <div class="nav-label">MORE</div>
+ <button class="nav-btn" data-page="bmi"><span class="ico">⚖</span><span class="nav-text">BMI Calculator</span></button>
+ <button class="nav-btn" data-page="feedback"><span class="ico">✉</span><span class="nav-text">Feedback</span></button>
+ <button class="nav-btn" data-page="admin"><span class="ico">⚙</span><span class="nav-text">Admin Dashboard</span></button>
+ <div class="sidebar-bottom">
+  <div class="profile">
+   <div class="avatar" id="userAvatar">F</div>
+   <div class="profile-text"><b style="font-size:12px" id="userName">FITZONE USER</b><small>Fitness journey</small></div>
+  </div>
+  <button class="btn secondary" style="width:100%;margin-top:8px" onclick="logout()">Logout</button>
+ </div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+ <div><h2 id="pageTitle">Dashboard</h2><p>Your personal fitness and nutrition space</p></div>
+ <div class="date-pill" id="todayDate"></div>
+</header>
+
+<section class="page active" id="dashboard">
+ <div class="hero"><div><h1>Build healthy habits.<br><strong>Track your progress.</strong></h1><p>Every small step counts. Your fitness journey starts here.</p></div><div class="hero-mark">✦</div></div>
+ <div class="grid">
+  <div class="card"><div class="stat-head">Calories consumed <span class="stat-icon">🔥</span></div><div class="stat-value" id="dashCalories">0</div><div class="stat-sub">kcal recorded today</div></div>
+  <div class="card"><div class="stat-head">Protein intake <span class="stat-icon">🥚</span></div><div class="stat-value" id="dashProtein">0 g</div><div class="stat-sub">From food diary</div></div>
+  <div class="card"><div class="stat-head">Water intake <span class="stat-icon">💧</span></div><div class="stat-value" id="dashWater">0 ml</div><div class="stat-sub">Recorded today</div></div>
+  <div class="card"><div class="stat-head">Workout time <span class="stat-icon">🏃</span></div><div class="stat-value" id="dashWorkout">0 min</div><div class="stat-sub">Completed today</div></div>
+ </div>
+ <div class="section-title">Your overview</div>
+ <div class="two-col">
+  <div class="card"><div class="card-title">Weekly nutrition overview</div><div class="chart-wrap"><canvas id="dashChart"></canvas></div></div>
+  <div class="card"><div class="card-title">Today's nutrition</div>
+   <div class="macro-row"><span>Calories</span><b id="calText">0 kcal</b></div><div class="progress-line"><div id="calBar" style="width:0%"></div></div>
+   <div class="macro-row"><span>Protein</span><b id="proText">0 g</b></div><div class="progress-line"><div id="proBar" style="width:0%"></div></div>
+   <p class="notice">Progress bars are illustrative references, not medical prescriptions.</p>
+  </div>
+ </div>
+ <div class="section-title">Recent food entries</div>
+ <div class="card" id="recentFoods"><div class="empty">No food added yet.</div></div>
+</section>
+
+<section class="page" id="nutrition">
+ <div class="hero"><div><h1>Smart <strong>Food Diary</strong></h1><p>Add Indian foods and see estimated calories and protein.</p></div><div class="hero-mark">🥗</div></div>
+ <div class="two-col">
+  <div class="card">
+   <div class="card-title">Add your meal</div>
+   <div class="field"><label>Choose food item</label><select id="foodSelect"></select></div>
+   <div class="field"><label>Quantity / servings</label><input type="number" id="foodQty" value="1" min=".25" step=".25"></div>
+   <div class="field"><label>Meal type</label><select id="mealType"><option>Breakfast</option><option selected>Lunch</option><option>Dinner</option><option>Snacks</option></select></div>
+   <div class="food-result"><span>Estimated nutrition</span><div class="food-result-grid"><div><strong id="previewCal">0</strong><div class="muted">Calories (kcal)</div></div><div><strong id="previewPro">0 g</strong><div class="muted">Protein</div></div></div></div>
+   <button class="btn" style="width:100%;margin-top:15px" onclick="addFood()">+ Add to food diary</button>
+   <p class="notice">Values are approximate averages. Recipes and portion sizes can change nutrition.</p>
+  </div>
+  <div class="card">
+   <div class="card-title">Today's nutrition summary</div>
+   <div class="stat-value green" id="nutritionCal">0 kcal</div><div class="stat-sub">Total calories today</div>
+   <div class="macro-row"><span>Protein</span><b id="nutritionPro">0 g</b></div><div class="progress-line"><div id="nutritionBar" style="width:0%"></div></div>
+   <div class="section-title">Meal distribution</div><div id="mealDistribution"><div class="empty">Your meals will appear here.</div></div>
+  </div>
+ </div>
+ <div class="section-title">Food diary – today</div>
+ <div class="card table-wrap"><table class="table"><thead><tr><th>Food</th><th>Meal</th><th>Qty</th><th>Calories</th><th>Protein</th><th>Action</th></tr></thead><tbody id="foodTable"></tbody></table></div>
+</section>
+
+<section class="page" id="workout">
+ <div class="hero"><div><h1>Plan your <strong>workouts</strong></h1><p>Organize activity and record completed sessions.</p></div><div class="hero-mark">🏋</div></div>
+ <div class="two-col">
+  <div class="card"><div class="card-title">Create a workout</div>
+   <div class="field"><label>Workout name</label><input id="workName" placeholder="e.g. Walking"></div>
+   <div class="field"><label>Duration (minutes)</label><input id="workDuration" type="number" min="1" placeholder="30"></div>
+   <button class="btn" onclick="addWorkout()">Add workout</button>
+  </div>
+  <div class="card"><div class="card-title">Activity summary</div><div class="stat-value green" id="workTotal">0 min</div><div class="stat-sub">Completed workout time today</div><p class="notice">This tracker records activity duration, not exact calories burned.</p></div>
+ </div>
+ <div class="section-title">Workout schedule</div><div class="card" id="workList"><div class="empty">No workout planned yet.</div></div>
+</section>
+
+<section class="page" id="water">
+ <div class="hero"><div><h1>Daily <strong>habits</strong></h1><p>Build healthy habits one day at a time.</p></div><div class="hero-mark">💧</div></div>
+ <div class="two-col">
+  <div class="card"><div class="card-title">Water tracker</div><div class="stat-value green" id="waterValue">0 ml</div><div class="stat-sub">Recorded water intake today</div>
+   <div class="water-glasses" id="glasses"></div>
+   <button class="btn" onclick="addWater()">+ Add 250 ml</button>
+   <button class="btn secondary" onclick="removeWater()">− Remove 250 ml</button>
+   <p class="notice">Water needs vary with activity, weather and individual circumstances.</p>
+  </div>
+  <div class="card"><div class="card-title">Daily habits</div>
+   <div class="habit"><span>🥗 Eat regular balanced meals</span><input type="checkbox" class="habitCheck"></div>
+   <div class="habit"><span>💧 Remember water breaks</span><input type="checkbox" class="habitCheck"></div>
+   <div class="habit"><span>🚶 Move your body</span><input type="checkbox" class="habitCheck"></div>
+   <div class="habit"><span>😴 Get enough sleep</span><input type="checkbox" class="habitCheck"></div>
+   <div class="habit"><span>📚 Take time to relax</span><input type="checkbox" class="habitCheck"></div>
+  </div>
+ </div>
+</section>
+
+<section class="page" id="progress">
+ <div class="hero"><div><h1>Your <strong>progress</strong></h1><p>Understand your activity and nutrition patterns.</p></div><div class="hero-mark">📈</div></div>
+ <div class="grid">
+  <div class="card"><div class="stat-head">Food entries</div><div class="stat-value green" id="totalEntries">0</div><div class="stat-sub">All recorded entries</div></div>
+  <div class="card"><div class="stat-head">Workout sessions</div><div class="stat-value green" id="totalSessions">0</div><div class="stat-sub">Completed sessions</div></div>
+  <div class="card"><div class="stat-head">Water recorded</div><div class="stat-value green" id="totalWater">0 ml</div><div class="stat-sub">Today's record</div></div>
+  <div class="card"><div class="stat-head">Habit completion</div><div class="stat-value green" id="habitCount">0/5</div><div class="stat-sub">Today's habits</div></div>
+ </div>
+ <div class="section-title">Weekly nutrition chart</div><div class="card"><div class="chart-wrap"><canvas id="progressChart"></canvas></div></div>
+ <div class="section-title">Body weight record</div>
+ <div class="card"><div class="field"><label>Enter weight (kg)</label><input type="number" id="weightInput" min="1" max="300" step=".1" placeholder="Enter weight"></div>
+  <button class="btn" onclick="saveWeight()">Save weight</button><p class="notice" id="weightMessage">Weight records are saved in this browser.</p>
+ </div>
+</section>
+
+<section class="page" id="bmi">
+ <div class="hero"><div><h1>BMI <strong>calculator</strong></h1><p>Calculate a basic height-to-weight index.</p></div><div class="hero-mark">⚖️</div></div>
+ <div class="card" style="max-width:600px">
+  <div class="field"><label>Height (cm)</label><input type="number" id="height" placeholder="Enter height"></div>
+  <div class="field"><label>Weight (kg)</label><input type="number" id="bmiWeight" placeholder="Enter weight"></div>
+  <button class="btn" onclick="calculateBMI()">Calculate BMI</button>
+  <div id="bmiResult" class="food-result hidden"><strong id="bmiNumber"></strong><p class="notice">For children and teenagers, BMI must be interpreted using age- and sex-specific growth charts. This number alone cannot classify health status.</p></div>
+ </div>
+</section>
+
+<section class="page" id="feedback">
+ <div class="hero"><div><h1>We value your <strong>feedback</strong></h1><p>Help us improve the FITZONE experience.</p></div><div class="hero-mark">✉️</div></div>
+ <div class="card" style="max-width:650px">
+  <div class="card-title">Share your experience</div>
+  <div class="field"><label>Your name</label><input id="feedbackName" placeholder="Enter your name"></div>
+  <div class="field"><label>Rate FITZONE</label><div class="rating" id="ratingStars"><button onclick="setRating(1)">★</button><button onclick="setRating(2)">★</button><button onclick="setRating(3)">★</button><button onclick="setRating(4)">★</button><button onclick="setRating(5)">★</button></div></div>
+  <div class="field"><label>Your feedback</label><textarea id="feedbackText" placeholder="Tell us what you liked..."></textarea></div>
+  <button class="btn" onclick="submitFeedback()">Submit feedback</button><p class="notice" id="feedbackMessage"></p>
+ </div>
+</section>
+
+<section class="page" id="admin">
+ <div class="hero"><div><h1>Admin <strong>control center</strong></h1><p>Live statistics from the backend.</p></div><div class="hero-mark">⚙️</div></div>
+ <div class="admin-banner">Demo admin dashboard. Admin access uses a demo key and is not secure for public deployment.</div>
+ <div class="grid">
+  <div class="card"><div class="stat-head">Food entries</div><div class="stat-value green" id="adminFood">0</div><div class="stat-sub">Backend records</div></div>
+  <div class="card"><div class="stat-head">Total workouts</div><div class="stat-value green" id="adminWorkouts">0</div><div class="stat-sub">Backend records</div></div>
+  <div class="card"><div class="stat-head">Completed workouts</div><div class="stat-value green" id="adminCompleted">0</div><div class="stat-sub">Backend records</div></div>
+  <div class="card"><div class="stat-head">Feedback messages</div><div class="stat-value green" id="adminFeedback">0</div><div class="stat-sub">Backend records</div></div>
+ </div>
+ <div class="section-title">User feedback</div><div class="card" id="adminFeedbackList"><div class="empty">No feedback submitted yet.</div></div>
+</section>
+
+<footer>FITZONE © 2026 · Fitness & Nutrition Management System · Backend Connected</footer>
+</main>
+</div>
+
+<script>
+const API="http://localhost:3000/api";
+const ADMIN_KEY="FITZONE-ADMIN-2026";
+const $=id=>document.getElementById(id);
+let token=localStorage.getItem("fitzone_token")||"";
+let currentName=localStorage.getItem("fitzone_name")||"";
+let authMode="login";
+let foodData=[],workoutData=[],waterData=[],feedbackData=[],rating=0;
+let localData=JSON.parse(localStorage.getItem("fitzone_local")||"{}");
+localData.habits=localData.habits||{};
+localData.weights=localData.weights||[];
+
+const foods=[
+{name:"Roti (1 medium)",cal:110,pro:3},
+{name:"Dal (1 bowl)",cal:150,pro:9},
+{name:"Cooked rice (1 bowl)",cal:200,pro:4},
+{name:"Paneer (100 g)",cal:265,pro:18},
+{name:"Milk (250 ml)",cal:150,pro:8},
+{name:"Curd (100 g)",cal:60,pro:3.5},
+{name:"Banana (1 medium)",cal:105,pro:1.3},
+{name:"Boiled egg (1)",cal:78,pro:6},
+{name:"Oats (40 g dry)",cal:155,pro:5},
+{name:"Peanuts (30 g)",cal:170,pro:7},
+{name:"Vegetable sabzi (1 bowl)",cal:120,pro:3},
+{name:"Idli (2 pieces)",cal:120,pro:4},
+{name:"Dosa (1 medium)",cal:170,pro:4},
+{name:"Chole (1 bowl)",cal:260,pro:13},
+{name:"Rajma (1 bowl)",cal:220,pro:13},
+{name:"Poha (1 bowl)",cal:250,pro:5},
+{name:"Khichdi (1 bowl)",cal:210,pro:7},
+{name:"Apple (1 medium)",cal:95,pro:.5},
+{name:"Soy chunks (30 g dry)",cal:105,pro:16},
+{name:"Mixed salad (1 bowl)",cal:50,pro:2}
+];
+
+function today(){return new Date().toLocaleDateString("en-CA")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function saveLocal(){localStorage.setItem("fitzone_local",JSON.stringify(localData))}
+function notify(s){alert(s)}
+
+async function api(path,options={}){
+ const headers={
+  "Content-Type":"application/json",
+  ...(token?{"Authorization":"Bearer "+token}:{}),
+  ...(options.headers||{})
+ };
+ const r=await fetch(API+path,{...options,headers});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.error||"Backend request failed");
+ return d;
+}
+
+// AUTH SCREEN
+function switchAuth(mode){
+ authMode=mode;
+ $("loginTab").classList.toggle("active",mode==="login");
+ $("registerTab").classList.toggle("active",mode==="register");
+ $("registerFields").classList.toggle("hidden",mode!=="register");
+ $("authSubmit").textContent=mode==="login"?"Login":"Create Account";
+ $("authMessage").textContent="";
+}
+async function submitAuth(){
+ const email=$("authEmail").value.trim();
+ const password=$("authPassword").value;
+ const name=$("regName").value.trim();
+
+ if(!email||!password)return $("authMessage").textContent="Enter your email and password.";
+ if(authMode==="register"&&(!name||password.length<6))
+  return $("authMessage").textContent="Enter your name and a password of at least 6 characters.";
+
+ $("authSubmit").disabled=true;
+ $("authSubmit").textContent="Please wait...";
+ try{
+  if(authMode==="register"){
+   await api("/register",{method:"POST",body:JSON.stringify({name,email,password})});
+   $("authMessage").style.color="#a3e635";
+   $("authMessage").textContent="Account created! Now login with your details.";
+   switchAuth("login");
+   $("authEmail").value=email;
+   $("authPassword").value="";
+  }else{
+   const result=await api("/login",{method:"POST",body:JSON.stringify({email,password})});
+   token=result.token;
+   currentName=result.name||"FITZONE USER";
+   localStorage.setItem("fitzone_token",token);
+   localStorage.setItem("fitzone_name",currentName);
+   await enterApp();
+  }
+ }catch(e){
+  $("authMessage").style.color="#ffb3bd";
+  $("authMessage").textContent=e.message;
+ }finally{
+  $("authSubmit").disabled=false;
+  $("authSubmit").textContent=authMode==="login"?"Login":"Create Account";
+ }
+}
+function logout(){
+ token="";
+ currentName="";
+ localStorage.removeItem("fitzone_token");
+ localStorage.removeItem("fitzone_name");
+ $("mainApp").classList.add("hidden");
+ $("authScreen").classList.remove("hidden");
+ $("authPassword").value="";
+ switchAuth("login");
+}
+async function enterApp(){
+ $("authScreen").classList.add("hidden");
+ $("mainApp").classList.remove("hidden");
+ $("userName").textContent=currentName.toUpperCase();
+ $("userAvatar").textContent=currentName.charAt(0).toUpperCase();
+ $("todayDate").textContent=new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+ await loadData();
+}
+async function checkSavedLogin(){
+ if(!token){return}
+ try{
+  const user=await api("/me");
+  currentName=user.name||currentName;
+  await enterApp();
+ }catch{
+  logout();
+ }
+}
+
+// NAVIGATION
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ const names={dashboard:"Dashboard",nutrition:"Nutrition & Food",workout:"Workout Planner",water:"Water & Habits",progress:"Progress",bmi:"BMI Calculator",feedback:"Feedback",admin:"Admin Dashboard"};
+ $("pageTitle").textContent=names[id];
+ if(id==="progress"||id==="dashboard")drawCharts();
+ if(id==="admin")renderAdmin();
+}
+document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+// FOOD SELECT
+function setupFoods(){
+ $("foodSelect").innerHTML=foods.map((f,i)=>`<option value="${i}">${esc(f.name)}</option>`).join("");
+ $("foodSelect").addEventListener("change",previewFood);
+ $("foodQty").addEventListener("input",previewFood);
+ previewFood();
+}
+function previewFood(){
+ const f=foods[+$("foodSelect").value]||foods[0];
+ const q=Math.max(0,+$("foodQty").value||0);
+ $("previewCal").textContent=Math.round(f.cal*q);
+ $("previewPro").textContent=(f.pro*q).toFixed(1)+" g";
+}
+function todaysFoods(){return foodData.filter(x=>x.date===today())}
+function todaysWorkouts(){return workoutData.filter(x=>x.date===today()&&x.completed)}
+function todaysWater(){return waterData.filter(x=>x.date===today())}
+function totals(){
+ const f=todaysFoods();
+ return {cal:f.reduce((a,b)=>a+b.cal,0),pro:f.reduce((a,b)=>a+b.pro,0)};
+}
+
+// LOAD ALL BACKEND DATA
+async function loadData(){
+ try{
+  const [f,w,water,feedback]=await Promise.all([
+   api("/food"),api("/workouts"),api("/water"),api("/feedback")
+  ]);
+  foodData=f.map(x=>({...x,cal:Number(x.calories||0),pro:Number(x.protein||0),qty:Number(x.qty||1)}));
+  workoutData=w.map(x=>({...x,completed:!!x.completed}));
+  waterData=water;
+  feedbackData=feedback;
+  renderAll();
+ }catch(e){
+  console.error(e);
+  notify("Data load error: "+e.message);
+  if(e.message.toLowerCase().includes("login")||e.message.toLowerCase().includes("expired"))logout();
+ }
+}
+
+// FOOD ACTIONS
+async function addFood(){
+ const f=foods[+$("foodSelect").value],q=+$("foodQty").value;
+ if(!f||!Number.isFinite(q)||q<=0||q>50)return notify("Enter a valid quantity.");
+ try{
+  await api("/food",{method:"POST",body:JSON.stringify({
+   name:f.name,qty:q,calories:Math.round(f.cal*q),
+   protein:+(f.pro*q).toFixed(1),meal:$("mealType").value
+  })});
+  $("foodQty").value=1;
+  previewFood();
+  await loadData();
+  notify("Food successfully saved!");
+ }catch(e){notify(e.message)}
+}
+async function deleteFood(id){
+ if(!confirm("Delete this food entry?"))return;
+ try{await api("/food/"+encodeURIComponent(id),{method:"DELETE"});await loadData()}
+ catch(e){notify(e.message)}
+}
+function renderFoods(){
+ const f=todaysFoods();
+ $("foodTable").innerHTML=f.length?f.map(x=>`<tr>
+ <td>${esc(x.name)}</td><td>${esc(x.meal)}</td><td>${x.qty}</td>
+ <td>${Math.round(x.cal)}</td><td>${x.pro} g</td>
+ <td><button class="btn danger small" onclick="deleteFood('${esc(x.id)}')">Delete</button></td></tr>`).join(""):`<tr><td colspan="6" class="empty">No meals recorded today.</td></tr>`;
+ $("recentFoods").innerHTML=f.length?f.slice(-4).reverse().map(x=>`<div class="food-row"><div><b>${esc(x.name)}</b><div class="muted">${esc(x.meal)}</div></div><div style="text-align:right"><b>${x.cal} kcal</b><div class="muted">${x.pro} g protein</div></div></div>`).join(""):`<div class="empty">No food added yet.</div>`;
+ const groups={Breakfast:0,Lunch:0,Dinner:0,Snacks:0};
+ f.forEach(x=>{if(groups[x.meal]!==undefined)groups[x.meal]+=x.cal});
+ $("mealDistribution").innerHTML=Object.entries(groups).map(([k,v])=>`<div class="macro-row"><span>${k}</span><b>${Math.round(v)} kcal</b></div>`).join("");
+ const t=totals();
+ $("nutritionCal").textContent=Math.round(t.cal)+" kcal";
+ $("nutritionPro").textContent=t.pro.toFixed(1)+" g";
+ $("nutritionBar").style.width=Math.min(100,t.pro/60*100)+"%";
+}
+
+// WORKOUT ACTIONS
+async function addWorkout(){
+ const name=$("workName").value.trim(),duration=+$("workDuration").value;
+ if(!name||!Number.isFinite(duration)||duration<=0)return notify("Enter workout name and duration.");
+ try{
+  await api("/workouts",{method:"POST",body:JSON.stringify({name,duration})});
+  $("workName").value="";
+  $("workDuration").value="";
+  await loadData();
+  notify("Workout saved!");
+ }catch(e){notify(e.message)}
+}
+async function finishWorkout(id){
+ try{await api("/workouts/"+encodeURIComponent(id),{method:"PATCH",body:JSON.stringify({completed:true})});await loadData()}
+ catch(e){notify(e.message)}
+}
+async function removeWorkout(id){
+ try{await api("/workouts/"+encodeURIComponent(id),{method:"DELETE"});await loadData()}
+ catch(e){notify(e.message)}
+}
+function renderWorkouts(){
+ const list=workoutData.filter(x=>x.date===today());
+ $("workList").innerHTML=list.length?list.map(x=>`<div class="activity-row"><div><b>${esc(x.name)}</b><div class="muted">${x.duration} min</div></div><div>${x.completed?'<span class="green">Completed ✓</span>':`<button class="btn small" onclick="finishWorkout('${esc(x.id)}')">Complete</button>`} <button class="btn danger small" onclick="removeWorkout('${esc(x.id)}')">×</button></div></div>`).join(""):`<div class="empty">No workout planned yet.</div>`;
+ $("workTotal").textContent=todaysWorkouts().reduce((a,b)=>a+Number(b.duration||0),0)+" min";
+}
+
+// WATER ACTIONS
+async function addWater(){
+ try{await api("/water",{method:"POST",body:JSON.stringify({amount:250})});await loadData()}
+ catch(e){notify(e.message)}
+}
+async function removeWater(){
+ const entries=todaysWater();
+ if(!entries.length)return notify("No water entry to remove.");
+ try{await api("/water/"+encodeURIComponent(entries[entries.length-1].id),{method:"DELETE"});await loadData()}
+ catch(e){notify(e.message)}
+}
+function renderWater(){
+ const amount=todaysWater().reduce((a,b)=>a+Number(b.amount||0),0);
+ $("waterValue").textContent=amount+" ml";
+ $("dashWater").textContent=amount+" ml";
+ $("glasses").innerHTML=Array.from({length:12},(_,i)=>`<div class="glass ${i<amount/250?"filled":""}">💧</div>`).join("");
+}
+
+// HABITS
+document.querySelectorAll(".habitCheck").forEach((el,i)=>{
+ el.checked=!!localData.habits[today()+"_"+i];
+ el.addEventListener("change",()=>{
+  localData.habits[today()+"_"+i]=el.checked;
+  saveLocal();
+  renderHabits();
+ });
+});
+function renderHabits(){
+ document.querySelectorAll(".habitCheck").forEach((el,i)=>el.checked=!!localData.habits[today()+"_"+i]);
+ $("habitCount").textContent=document.querySelectorAll(".habitCheck:checked").length+"/5";
+}
+
+// WEIGHT / BMI
+function saveWeight(){
+ const v=+$("weightInput").value;
+ if(!Number.isFinite(v)||v<=0||v>300)return notify("Enter a valid weight.");
+ localData.weights.push({date:today(),weight:v});
+ saveLocal();
+ $("weightMessage").textContent="Record saved in this browser: "+v+" kg";
+}
+function calculateBMI(){
+ const h=+$("height").value/100,w=+$("bmiWeight").value;
+ if(!h||!w||h<=0||w<=0)return notify("Enter valid height and weight.");
+ $("bmiResult").classList.remove("hidden");
+ $("bmiNumber").textContent="BMI: "+(w/(h*h)).toFixed(1);
+}
+
+// FEEDBACK
+function setRating(n){
+ rating=n;
+ document.querySelectorAll("#ratingStars button").forEach((b,i)=>b.classList.toggle("selected",i<n));
+}
+async function submitFeedback(){
+ const name=$("feedbackName").value.trim(),message=$("feedbackText").value.trim();
+ if(!name||!message||!rating)return notify("Please enter name, rating and feedback.");
+ try{
+  await api("/feedback",{method:"POST",body:JSON.stringify({name,rating,message})});
+  $("feedbackName").value="";
+  $("feedbackText").value="";
+  rating=0;
+  setRating(0);
+  $("feedbackMessage").textContent="Thank you! Feedback saved to backend.";
+  await loadData();
+ }catch(e){notify(e.message)}
+}
+function renderFeedback(){
+ $("adminFeedbackList").innerHTML=feedbackData.length?feedbackData.slice().reverse().map(f=>`<div class="feedback-row"><div><b>${esc(f.name)}</b><div class="muted">${esc(f.message)}</div><div class="muted">${esc(f.date)}</div></div><div class="green">${"★".repeat(Math.min(5,Number(f.rating)||0))}</div></div>`).join(""):`<div class="empty">No feedback submitted yet.</div>`;
+}
+
+// ADMIN
+async function renderAdmin(){
+ try{
+  const headers={"x-admin-key":ADMIN_KEY};
+  const stats=await api("/admin/stats",{headers});
+  $("adminFood").textContent=stats.totalFoodEntries;
+  $("adminWorkouts").textContent=stats.totalWorkouts;
+  $("adminCompleted").textContent=stats.completedWorkouts;
+  $("adminFeedback").textContent=stats.totalFeedback;
+  feedbackData=await api("/admin/feedback",{headers});
+  renderFeedback();
+ }catch(e){
+  $("adminFeedbackList").innerHTML='<div class="empty">Admin access unavailable: '+esc(e.message)+'</div>';
+ }
+}
+
+// CHARTS
+function chartData(){
+ const labels=[],cal=[],pro=[];
+ for(let i=6;i>=0;i--){
+  const d=new Date();
+  d.setDate(d.getDate()-i);
+  const key=d.toLocaleDateString("en-CA");
+  const f=foodData.filter(x=>x.date===key);
+  labels.push(d.toLocaleDateString("en-IN",{weekday:"short"}));
+  cal.push(f.reduce((a,b)=>a+b.cal,0));
+  pro.push(+f.reduce((a,b)=>a+b.pro,0).toFixed(1));
+ }
+ return {labels,cal,pro};
+}
+function drawCharts(){
+ if(typeof Chart==="undefined")return;
+ const c=chartData();
+ const config={
+  type:"bar",
+  data:{labels:c.labels,datasets:[
+   {label:"Calories (kcal)",data:c.cal,backgroundColor:"#a3e635",borderRadius:5},
+   {label:"Protein (g)",data:c.pro,backgroundColor:"#38bdf8",borderRadius:5}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,
+   plugins:{legend:{labels:{color:"#b7c4bb",font:{size:10}}}},
+   scales:{x:{ticks:{color:"#89958e"},grid:{display:false}},y:{ticks:{color:"#89958e"},grid:{color:"#29352d"}}}
+  }
+ };
+ ["dashChart","progressChart"].forEach(id=>{
+  const canvas=$(id);
+  if(!canvas)return;
+  const old=Chart.getChart(canvas);
+  if(old)old.destroy();
+  new Chart(canvas,JSON.parse(JSON.stringify(config)));
+ });
+}
+
+// RENDER
+function renderAll(){
+ const t=totals();
+ const work=todaysWorkouts().reduce((a,b)=>a+Number(b.duration||0),0);
+ const water=todaysWater().reduce((a,b)=>a+Number(b.amount||0),0);
+ $("dashCalories").textContent=Math.round(t.cal);
+ $("dashProtein").textContent=t.pro.toFixed(1)+" g";
+ $("dashWorkout").textContent=work+" min";
+ $("calText").textContent=Math.round(t.cal)+" kcal";
+ $("proText").textContent=t.pro.toFixed(1)+" g";
+ $("calBar").style.width=Math.min(100,t.cal/2000*100)+"%";
+ $("proBar").style.width=Math.min(100,t.pro/60*100)+"%";
+ $("totalEntries").textContent=foodData.length;
+ $("totalSessions").textContent=workoutData.filter(x=>x.completed).length;
+ $("totalWater").textContent=water+" ml";
+ renderFoods();
+ renderWorkouts();
+ renderWater();
+ renderHabits();
+ renderFeedback();
+ drawCharts();
+}
+
+// START
+setupFoods();
+checkSavedLogin();
+</script>
+</body>
+</html>
